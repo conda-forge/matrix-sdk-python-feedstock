@@ -1,7 +1,9 @@
 schema_version: 1
 
 context:
-  version: "0.18.0"
+  version: "0.21.0"
+  # matrix-rust-sdk submodule at the upstream release tag.
+  sdk_git_sha: 4ce4c515b1787025136c77560eba33748c002984
 
 package:
   name: matrix-sdk-python
@@ -9,7 +11,7 @@ package:
 
 source:
   url: https://pypi.org/packages/source/m/matrix-sdk-python/matrix_sdk_python-${{ version }}.tar.gz
-  sha256: 92eebb8d6aa46e2c9458fe126c77262cb53f77cf5fc5444d54f4a3c4d00d0edd
+  sha256: 7185b3a7e3ee4aef2ee01c24fc877efff44ffab2a91f478c8c087b17f150495d
   patches:
     # Respect conda's Rust target, build the binding generator for the host, and keep Cargo.lock unchanged.
     - conda-toolchain.patch
@@ -17,14 +19,18 @@ source:
     - zstd-1.6.patch
 
 build:
-  number: 2
+  number: 0
   script:
     env:
       CARGO_NET_GIT_FETCH_WITH_CLI: "true"
       CMAKE_GENERATOR: Ninja
       LIBSQLITE3_SYS_USE_PKG_CONFIG: "1"
+      VERGEN_GIT_SHA: ${{ sdk_git_sha }}
       ZSTD_SYS_USE_PKG_CONFIG: "1"
     content:
+      # Use the AWS-LC builder that applies the jitterentropy compiler flags per source file.
+      - if: unix
+        then: export AWS_LC_SYS_CMAKE_BUILDER=1
       - cd matrix-rust-sdk/bindings/matrix-sdk-ffi
       - cargo-bundle-licenses --format yaml --output ../../../THIRDPARTY.yml --features sentry
       - cd ../../..

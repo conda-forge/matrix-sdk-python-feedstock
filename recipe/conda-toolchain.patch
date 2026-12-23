@@ -1,6 +1,6 @@
 --- a/scripts/build_bindings.py
 +++ b/scripts/build_bindings.py
-@@ -33,7 +33,12 @@
+@@ -36,7 +36,12 @@
  
  def resolve_library(profile: str) -> Path:
      profile_dir = "debug" if profile == "dev" else profile
@@ -14,7 +14,7 @@
  
      for pattern in NATIVE_LIB_PATTERNS:
          candidate = target_dir / pattern
-@@ -68,6 +73,7 @@
+@@ -71,6 +76,7 @@
          [
              "cargo",
              "build",
@@ -22,7 +22,7 @@
              "-p",
              TARGET_CRATE,
              "--profile",
-@@ -81,10 +87,15 @@
+@@ -84,10 +90,15 @@
  
  
  def generate_python_bindings(library_path: Path) -> None:
